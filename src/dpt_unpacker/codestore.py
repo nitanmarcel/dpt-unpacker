@@ -30,8 +30,8 @@ def parse(blob: bytes, insns_xor_key: int = 0) -> CodeStore:
     if len(blob) < 4:
         raise ValueError(f"code store too short: {len(blob)} bytes")
     version, dex_count = struct.unpack_from("<HH", blob, 0)
-    if not (1 <= dex_count <= 64):
-        raise ValueError(f"dex_count={dex_count} (expected 1..64)")
+    if not (1 <= dex_count <= 0xFFFF) or 4 + dex_count * 4 > len(blob):
+        raise ValueError(f"dex_count={dex_count} implausible for {len(blob)}-byte store")
 
     offsets = list(struct.unpack_from(f"<{dex_count}I", blob, 4))
     out: list[dict[int, bytes]] = []
